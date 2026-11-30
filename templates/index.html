@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ev Fiyat Tahmin Sistemi</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f6f9; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .kutu { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 350px; text-align: center; }
+        input { width: 90%; padding: 10px; margin: 15px 0; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; }
+        button { background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; font-size: 16px; cursor: pointer; width: 100%; }
+        button:hover { background-color: #0056b3; }
+        .sonuc { margin-top: 20px; font-size: 18px; font-weight: bold; color: #28a745; }
+    </style>
+</head>
+<body>
+    <div class="kutu">
+        <h2>Ev Fiyatı Hesapla</h2>
+        <form method="POST">
+            <input type="number" name="metrekare" placeholder="Metrekare girin (Örn: 120)" required min="10" step="any">
+            <button type="submit">Fiyatı Tahmin Et</button>
+        </form>
+
+        {% if fiyat %}
+        <div class="sonuc">
+            {{ m2 }} m² için Tahmini Fiyat:<br>
+            {{ fiyat }}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
