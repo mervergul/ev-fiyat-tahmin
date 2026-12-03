@@ -1,5 +1,5 @@
 # 🏠 AI Destekli Ev Fiyat Tahmin Sistemi ve Emlak Asistanı
-
+https://ev-fiyat-tahmin.onrender.com
 Bu proje; makine öğrenmesi (Machine Learning) kullanarak girilen metrekare değerine göre tahmini konut fiyatı hesaplayan ve entegre yapay zekâ destekli sohbet botu (AI Emlak Danışmanı) ile emlak süreçlerine dair soruları yanıtlayan Dockerize edilmiş bir web uygulamasıdır.
 
 ## 🚀 Özellikler
