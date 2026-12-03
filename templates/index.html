@@ -27,5 +27,99 @@
         </div>
         {% endif %}
     </div>
+    <!-- Sağ Alt Köşe Emlak Chatbot Widget -->
+<style>
+  #chat-toggle {
+    position: fixed; bottom: 20px; right: 20px;
+    background: #2563eb; color: white; border: none;
+    border-radius: 50px; padding: 14px 20px; font-size: 15px;
+    cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 1000;
+  }
+  #chat-box {
+    display: none; position: fixed; bottom: 80px; right: 20px;
+    width: 340px; height: 440px; background: white;
+    border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    flex-direction: column; overflow: hidden; z-index: 1000;
+    font-family: Arial, sans-serif;
+  }
+  #chat-header {
+    background: #2563eb; color: white; padding: 12px 16px;
+    font-weight: bold; display: flex; justify-content: space-between;
+  }
+  #chat-messages {
+    flex: 1; padding: 12px; overflow-y: auto; font-size: 14px;
+    display: flex; flex-direction: column; gap: 8px; background: #f8fafc;
+  }
+  .msg-user {
+    align-self: flex-end; background: #2563eb; color: white;
+    padding: 8px 12px; border-radius: 12px 12px 0 12px; max-width: 80%;
+  }
+  .msg-bot {
+    align-self: flex-start; background: #e2e8f0; color: #1e293b;
+    padding: 8px 12px; border-radius: 12px 12px 12px 0; max-width: 85%;
+  }
+  #chat-input-area {
+    display: flex; border-top: 1px solid #cbd5e1; padding: 8px; background: white;
+  }
+  #chat-input {
+    flex: 1; border: 1px solid #cbd5e1; border-radius: 6px;
+    padding: 8px; outline: none;
+  }
+  #chat-send {
+    background: #2563eb; color: white; border: none;
+    border-radius: 6px; padding: 0 14px; margin-left: 6px; cursor: pointer;
+  }
+</style>
+
+<button id="chat-toggle" onclick="toggleChat()">💬 Emlak Asistanı</button>
+
+<div id="chat-box">
+  <div id="chat-header">
+    <span>🤖 AI Emlak Danışmanı</span>
+    <span style="cursor:pointer;" onclick="toggleChat()">✖</span>
+  </div>
+  <div id="chat-messages">
+    <div class="msg-bot">Merhaba! Ev fiyatları, metrekare hesabı veya emlak süreçleriyle ilgili bana her şeyi sorabilirsiniz.</div>
+  </div>
+  <div id="chat-input-area">
+    <input type="text" id="chat-input" placeholder="Sorunuzu yazın..." onkeypress="if(event.key==='Enter') sendMessage()">
+    <button id="chat-send" onclick="sendMessage()">Gönder</button>
+  </div>
+</div>
+
+<script>
+  function toggleChat() {
+    const box = document.getElementById("chat-box");
+    box.style.display = (box.style.display === "flex") ? "none" : "flex";
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById("chat-input");
+    const messages = document.getElementById("chat-messages");
+    const text = input.value.trim();
+    if (!text) return;
+
+    messages.innerHTML += `<div class="msg-user">${text}</div>`;
+    input.value = "";
+    messages.scrollTop = messages.scrollHeight;
+
+    const loadingId = "loading-" + Date.now();
+    messages.innerHTML += `<div class="msg-bot" id="${loadingId}">Yazıyor...</div>`;
+    messages.scrollTop = messages.scrollHeight;
+
+    try {
+      const res = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text })
+      });
+      const data = await res.json();
+      document.getElementById(loadingId).innerText = data.reply;
+    } catch (err) {
+      document.getElementById(loadingId).innerText = "Bir hata oluştu.";
+    }
+    messages.scrollTop = messages.scrollHeight;
+  }
+</script>
 </body>
 </html>
