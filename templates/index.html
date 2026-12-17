@@ -4,173 +4,386 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ev Fiyat Tahmin Sistemi</title>
+    <!-- Chart.js Kütüphanesi (Karşılaştırma Grafiği İçin) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         body {
-            font-family: Arial, sans-serif;
-            background-color: #f3f4f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 30px 15px;
             display: flex;
             justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
+            align-items: flex-start;
+            min-height: 100vh;
+            box-sizing: border-box;
         }
-        .card {
+        .container {
             background: white;
-            padding: 36px;
-            border-radius: 12px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-            width: 360px;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 560px;
             text-align: center;
         }
-        h2 {
+        h1 {
+            color: #1f2937;
             margin-top: 0;
-            color: #111827;
+            font-size: 24px;
+        }
+        .subtitle {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 20px;
         }
         input[type="number"] {
             width: 100%;
             padding: 12px;
-            margin: 16px 0;
+            margin: 10px 0 15px 0;
             border: 1px solid #d1d5db;
             border-radius: 8px;
+            font-size: 16px;
             box-sizing: border-box;
-            font-size: 15px;
         }
         .btn-predict {
             width: 100%;
             padding: 12px;
-            background-color: #0284c7;
+            background-color: #0077cc;
             color: white;
             border: none;
             border-radius: 8px;
             font-size: 16px;
+            font-weight: 600;
             cursor: pointer;
-            font-weight: bold;
+            transition: background 0.2s;
         }
         .btn-predict:hover {
-            background-color: #0369a1;
+            background-color: #005fa3;
         }
+        /* Sonuç Kutusu */
         .result-box {
             margin-top: 20px;
-            padding: 14px;
-            background-color: #ecfdf5;
+            padding: 16px;
+            background-color: #e6f9f0;
             border: 1px solid #10b981;
-            border-radius: 8px;
+            border-radius: 10px;
             color: #065f46;
-            font-size: 17px;
+            font-size: 20px;
             font-weight: bold;
         }
+        /* Analiz Kartları Grid */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+            text-align: left;
+        }
+        .stat-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+        .stat-value {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        /* Grafik Alanı */
+        .chart-container {
+            margin-top: 22px;
+            padding: 15px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+        }
+        .chart-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 10px;
+        }
 
-        /* Chatbot Stilleri */
-        #chat-toggle {
-            position: fixed; bottom: 20px; right: 20px;
-            background: #2563eb; color: white; border: none;
-            border-radius: 50px; padding: 14px 22px; font-size: 15px;
-            cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 1000;
-            width: auto;
+        /* Chatbot Widget Stilleri */
+        .chat-toggle-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 14px 20px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+            z-index: 1000;
         }
-        #chat-box {
-            display: none; position: fixed; bottom: 80px; right: 20px;
-            width: 340px; height: 430px; background: white;
-            border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.2);
-            flex-direction: column; overflow: hidden; z-index: 1000;
+        .chat-window {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 330px;
+            height: 430px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 1000;
         }
-        #chat-header {
-            background: #2563eb; color: white; padding: 12px 16px;
-            font-weight: bold; display: flex; justify-content: space-between;
+        .chat-header {
+            background: #2563eb;
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
         }
-        #chat-messages {
-            flex: 1; padding: 12px; overflow-y: auto; font-size: 14px;
-            display: flex; flex-direction: column; gap: 8px; background: #f8fafc;
+        .chat-header button {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
         }
-        .msg-user {
-            align-self: flex-end; background: #2563eb; color: white;
-            padding: 8px 12px; border-radius: 12px 12px 0 12px; max-width: 80%;
-            text-align: left;
+        .chat-messages {
+            flex: 1;
+            padding: 12px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #f9fafb;
         }
-        .msg-bot {
-            align-self: flex-start; background: #e2e8f0; color: #1e293b;
-            padding: 8px 12px; border-radius: 12px 12px 12px 0; max-width: 85%;
-            text-align: left;
+        .msg {
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            max-width: 82%;
+            line-height: 1.4;
         }
-        #chat-input-area {
-            display: flex; gap: 6px; border-top: 1px solid #cbd5e1;
-            padding: 8px; background: white; align-items: center;
+        .msg.bot {
+            background: #e5e7eb;
+            color: #111827;
+            align-self: flex-start;
         }
-        #chat-input {
-            flex: 1; border: 1px solid #cbd5e1; border-radius: 6px;
-            padding: 8px 10px; outline: none; font-size: 14px; margin: 0;
+        .msg.user {
+            background: #2563eb;
+            color: white;
+            align-self: flex-end;
         }
-        #chat-send {
-            background: #2563eb; color: white; border: none;
-            border-radius: 6px; padding: 8px 14px; cursor: pointer;
-            width: auto; font-size: 14px; flex-shrink: 0;
+        .chat-input-area {
+            display: flex;
+            padding: 10px;
+            border-top: 1px solid #e5e7eb;
+            background: white;
+            gap: 6px;
+        }
+        .chat-input-area input {
+            flex: 1;
+            margin: 0;
+            padding: 8px 10px;
+            font-size: 13px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+        }
+        .chat-input-area button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
         }
     </style>
 </head>
 <body>
 
-<div class="card">
-    <h2>Ev Fiyatı Hesapla</h2>
+<div class="container">
+    <h1>Ev Fiyatı Hesapla</h1>
+    <div class="subtitle">Makine öğrenmesi destekli anlık değerleme ve analiz</div>
+
     <form method="POST" action="/">
-        <input type="number" step="any" name="metrekare" placeholder="Metrekare girin (Örn: 120)" value="{{ metrekare if metrekare else '' }}" required>
+        <input type="number" step="0.1" min="20" max="1000" name="metrekare" id="metrekareInput" placeholder="Metrekare girin (örn: 120)" value="{{ request.form.metrekare if request.form.metrekare else '' }}" required>
         <button type="submit" class="btn-predict">Fiyatı Tahmin Et</button>
     </form>
 
     {% if tahmin %}
-    <div class="result-box">
-        Tahmini Ev Fiyatı: <br> {{ tahmin }}
+    <div class="result-box" id="resultBox">
+        Tahmini Ev Fiyatı:<br>
+        <span id="rawPrediction">{{ tahmin }}</span>
+    </div>
+
+    <!-- Detaylı Analiz Kartları -->
+    <div class="analytics-grid" id="analyticsGrid" style="display: none;">
+        <div class="stat-card">
+            <div class="stat-label">Alt – Üst Fiyat Bandı (±%10)</div>
+            <div class="stat-value" id="priceRange">-</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">m² Birim Fiyatı</div>
+            <div class="stat-value" id="unitPrice">-</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Tahmini Aylık Kira</div>
+            <div class="stat-value" id="monthlyRent">-</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Amortisman Süresi</div>
+            <div class="stat-value" id="amortization">-</div>
+        </div>
+    </div>
+
+    <!-- Karşılaştırma Grafiği -->
+    <div class="chart-container" id="chartContainer" style="display: none;">
+        <div class="chart-title">Metrekareye Göre Piyasa Fiyat Karşılaştırması (TL)</div>
+        <canvas id="priceChart" height="190"></canvas>
     </div>
     {% endif %}
 </div>
 
-<button id="chat-toggle" onclick="toggleChat()">💬 Emlak Asistanı</button>
+<!-- Chatbot Butonu ve Penceresi -->
+<button class="chat-toggle-btn" onclick="toggleChat()">💬 Emlak Asistanı</button>
 
-<div id="chat-box">
-    <div id="chat-header">
+<div class="chat-window" id="chatWindow">
+    <div class="chat-header">
         <span>🤖 AI Emlak Danışmanı</span>
-        <span style="cursor:pointer;" onclick="toggleChat()">✖</span>
+        <button onclick="toggleChat()">×</button>
     </div>
-    <div id="chat-messages">
-        <div class="msg-bot">Merhaba! Ev fiyatları, metrekare hesabı veya emlak süreçleriyle ilgili bana her şeyi sorabilirsiniz.</div>
+    <div class="chat-messages" id="chatMessages">
+        <div class="msg bot">Merhaba! Ev fiyatları, metrekare hesabı veya emlak süreçleriyle ilgili bana her şeyi sorabilirsiniz.</div>
     </div>
-    <div id="chat-input-area">
-        <input type="text" id="chat-input" placeholder="Sorunuzu yazın..." onkeypress="if(event.key==='Enter') sendMessage()">
-        <button type="button" id="chat-send" onclick="sendMessage()">Gönder</button>
+    <div class="chat-input-area">
+        <input type="text" id="chatInput" placeholder="Sorunuzu yazın..." onkeypress="if(event.key==='Enter') sendMessage()">
+        <button onclick="sendMessage()">Gönder</button>
     </div>
 </div>
 
 <script>
+    // Analiz Kartları ve Chart.js Grafiği
+    (function initAnalytics() {
+        const rawEl = document.getElementById('rawPrediction');
+        const m2Input = document.getElementById('metrekareInput');
+        if (!rawEl || !m2Input) return;
+
+        // "3,161,780.22 TL" gibi metinden sayısal değeri ayıkla
+        const text = rawEl.innerText.replace(/[^0-9.,]/g, '');
+        let numericPrice = 0;
+        if (text.includes(',') && text.includes('.')) {
+            numericPrice = parseFloat(text.replace(/,/g, ''));
+        } else if (text.includes(',')) {
+            numericPrice = parseFloat(text.replace(',', '.'));
+        } else {
+            numericPrice = parseFloat(text);
+        }
+
+        const m2 = parseFloat(m2Input.value.replace(',', '.')) || 0;
+        if (!numericPrice || !m2 || numericPrice <= 0 || m2 <= 0) return;
+
+        const fmt = (val) => Math.round(val).toLocaleString('tr-TR') + ' TL';
+
+        // 1. Kartları Doldur
+        const unitPrice = numericPrice / m2;
+        const lowPrice = numericPrice * 0.90;
+        const highPrice = numericPrice * 1.10;
+        // Türkiye ortalaması ~200 ay (~16.6 yıl) kira çarpanı varsayımıyla
+        const estRent = numericPrice / 200;
+        const years = (numericPrice / (estRent * 12)).toFixed(1);
+
+        document.getElementById('priceRange').innerText = `${fmt(lowPrice)} – ${fmt(highPrice)}`;
+        document.getElementById('unitPrice').innerText = `${fmt(unitPrice)} / m²`;
+        document.getElementById('monthlyRent').innerText = `~${fmt(estRent)}`;
+        document.getElementById('amortization').innerText = `~${years} yıl`;
+
+        document.getElementById('analyticsGrid').style.display = 'grid';
+        document.getElementById('chartContainer').style.display = 'block';
+
+        // 2. Karşılaştırma Grafiğini Çiz
+        const benchmarks = [80, 100, 120, 150];
+        if (!benchmarks.includes(m2)) {
+            benchmarks.push(m2);
+            benchmarks.sort((a, b) => a - b);
+        }
+
+        const labels = benchmarks.map(size => size === m2 ? `${size} m² (Sizin)` : `${size} m²`);
+        const values = benchmarks.map(size => Math.round(size * unitPrice));
+        const bgColors = benchmarks.map(size => size === m2 ? '#10b981' : '#3b82f6');
+
+        const ctx = document.getElementById('priceChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Tahmini Fiyat (TL)',
+                    data: values,
+                    backgroundColor: bgColors,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: (item) => fmt(item.raw)
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: (val) => (val / 1000000).toFixed(1) + 'M'
+                        }
+                    }
+                }
+            }
+        });
+    })();
+
+    // Chatbot Fonksiyonları
     function toggleChat() {
-        const box = document.getElementById("chat-box");
-        box.style.display = (box.style.display === "flex") ? "none" : "flex";
+        const win = document.getElementById('chatWindow');
+        win.style.display = win.style.display === 'flex' ? 'none' : 'flex';
     }
 
     async function sendMessage() {
-        const input = document.getElementById("chat-input");
-        const messages = document.getElementById("chat-messages");
+        const input = document.getElementById('chatInput');
+        const msgBox = document.getElementById('chatMessages');
         const text = input.value.trim();
         if (!text) return;
 
-        messages.innerHTML += `<div class="msg-user">${text}</div>`;
-        input.value = "";
-        messages.scrollTop = messages.scrollHeight;
-
-        const loadingId = "loading-" + Date.now();
-        messages.innerHTML += `<div class="msg-bot" id="${loadingId}">Yazıyor...</div>`;
-        messages.scrollTop = messages.scrollHeight;
+        msgBox.innerHTML += `<div class="msg user">${text}</div>`;
+        input.value = '';
+        msgBox.scrollTop = msgBox.scrollHeight;
 
         try {
-            const res = await fetch("/chat", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
+            const res = await fetch('/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ message: text })
             });
             const data = await res.json();
-            document.getElementById(loadingId).innerText = data.reply;
+            msgBox.innerHTML += `<div class="msg bot">${data.reply}</div>`;
         } catch (err) {
-            document.getElementById(loadingId).innerText = "Bir hata oluştu.";
+            msgBox.innerHTML += `<div class="msg bot">Şu an bağlantı kurulamadı, lütfen tekrar deneyin.</div>`;
         }
-        messages.scrollTop = messages.scrollHeight;
+        msgBox.scrollTop = msgBox.scrollHeight;
     }
 </script>
 
