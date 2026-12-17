@@ -2,7 +2,7 @@
 
 Makine öğrenmesi regresyon modeli, interaktif veri görselleştirme ve Google Gemini API tabanlı yapay zeka asistanını bir araya getiren, **Docker** ile konteynerize edilip bulutta yayına alınmış web uygulamasıdır.
 
-🔗 **Canlı Demo:** [Uygulamayı Aç](https://ev-fiyat-tahmin.onrender.com/)
+🔗 **Canlı Demo:** [Uygulamayı Aç]((https://ev-fiyat-tahmin.onrender.com))
 
 ---
 
