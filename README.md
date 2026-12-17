@@ -1,29 +1,48 @@
-# 🏠 AI Destekli Ev Fiyat Tahmin Sistemi ve Emlak Asistanı
-https://ev-fiyat-tahmin.onrender.com
-Bu proje; makine öğrenmesi (Machine Learning) kullanarak girilen metrekare değerine göre tahmini konut fiyatı hesaplayan ve entegre yapay zekâ destekli sohbet botu (AI Emlak Danışmanı) ile emlak süreçlerine dair soruları yanıtlayan Dockerize edilmiş bir web uygulamasıdır.
+# 🏠 Yapay Zeka Destekli Ev Fiyat Tahmin Sistemi
 
-## 🚀 Özellikler
+Makine öğrenmesi regresyon modeli, interaktif veri görselleştirme ve Google Gemini API tabanlı yapay zeka asistanını bir araya getiren, **Docker** ile konteynerize edilip bulutta yayına alınmış web uygulamasıdır.
 
-* **Metrekare Bazlı Fiyat Tahmini:** `Scikit-learn` kütüphanesi ile eğitilmiş regresyon modeli (`model.pkl`) aracılığıyla anlık konut değeri hesaplar.
-* **AI Emlak Danışmanı (Chatbot):** Sağ alt köşedeki etkileşimli sohbet arayüzü üzerinden Google Gemini API (`google-genai`) ve yerel makine öğrenmesi modeli entegrasyonu ile emlak, tapu/iskan, kredi ve metrekare bazlı sorulara gerçek zamanlı yanıt verir.
-* **Docker Desteği:** Tüm bağımlılıkları izole bir konteyner içerisinde paketleyerek farklı ortamlarda tek komutla çalıştırılabilir.
+🔗 **Canlı Demo:** [Uygulamayı Aç](https://ev-fiyat-tahmin.onrender.com/)
+
+---
+
+## ✨ Öne Çıkan Özellikler
+
+* **Makine Öğrenmesi ile Fiyat Tahmini:** Girilen metrekare (`m²`) değerine göre `Scikit-learn` regresyon modeli (`model.pkl`) ile anlık ev fiyatı tahmini.
+* **Detaylı Finansal Analiz Kartları:**
+  * Alt – üst fiyat bandı (±%10 piyasa aralığı)
+  * Metrekare birim fiyatı (`TL/m²`)
+  * Tahmini aylık kira getirisi
+  * Ortalama amortisman (geri dönüş) süresi
+* **İnteraktif Karşılaştırma Grafiği (`Chart.js`):** Kullanıcının girdiği metrekareyi piyasadaki standart daire büyüklükleriyle (`80, 100, 120, 150 m²`) yan yana karşılaştıran sütun grafiği.
+* **AI Emlak Asistanı (Chatbot):** Google Gemini API entegrasyonlu (API bağlantısı olmadığında kesintisiz çalışan yerel yedek/fallback mekanizmalı) sohbet asistanı.
+* **Konteynerizasyon & Bulut Dağıtımı:** Uygulama `Dockerfile` ile paketlenmiş ve **Render.com** üzerinde canlı olarak yayına alınmıştır.
+
+---
 
 ## 🛠️ Kullanılan Teknolojiler
 
-* **Backend:** Python 3.11, Flask
-* **Makine Öğrenmesi & Veri İşleme:** Scikit-learn, NumPy, Pandas
-* **Yapay Zekâ Entegrasyonu:** Google GenAI SDK (`gemini-2.5-flash`)
-* **Frontend:** HTML5, CSS3, Vanilla JavaScript
-* **Konteynerizasyon:** Docker
+* **Backend:** Python, Flask, Scikit-learn
+* **Frontend:** HTML5, CSS3, JavaScript, Chart.js
+* **Yapay Zeka:** Google Gemini API (`google-genai`)
+* **DevOps & Bulut:** Docker, Render.com, Git & GitHub
 
-## 📂 Proje Yapısı
+---
+
+## 🏗️ Sistem Mimarisi
 
 ```text
-ev-fiyat-tahmin/
-├── app.py               # Flask sunucusu, tahmin uç noktası ve chatbot mantığı
-├── model_egit.py        # Makine öğrenmesi modelini eğiten ve kaydeden betik
-├── model.pkl            # Eğitilmiş fiyat tahmin modeli
-├── requirements.txt     # Python bağımlılık listesi
-├── Dockerfile           # Docker imaj yapılandırma dosyası
+Kullanıcı (Tarayıcı)
+   │
+   ▼
+Render.com (Docker Container)
+   │
+   ├── Flask Web Sunucusu (app.py)
+   │     ├── Makine Öğrenmesi Modeli (model.pkl) ──► Fiyat Tahmini
+   │     └── AI Emlak Asistanı (/chat) ──► Google Gemini API (veya Yerel Fallback)
+   │
+   └── Arayüz (templates/index.html)
+         └── Analiz Kartları + Chart.js Karşılaştırma Grafiği
+dosyası
 └── templates/
     └── index.html       # Web arayüzü ve chatbot widget tasarımı
