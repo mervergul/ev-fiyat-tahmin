@@ -6,6 +6,10 @@ from flask import Flask, render_template, request
 
 app = Flask(__name__)
 
+# 2020-2021 veri.csv fiyatlarını 2026 güncel piyasa seviyesine taşımak için katsayı.
+# Kendi ilçenizdeki gerçek ilan fiyatlarına göre bu sayıyı (örn. 7.0 - 12.0) güncelleyebilirsiniz.
+FIYAT_CARPANI = 8.0
+
 with open("model.pkl", "rb") as f:
     paket = pickle.load(f)
 model, veri = paket["model"], paket["veri"]
@@ -16,11 +20,17 @@ ILCELER = {il: sorted(g["ilce"].unique()) for il, g in veri.groupby("il")}
 
 def tahmin_et(il, ilce, m2_listesi, yas):
     X = pd.DataFrame({"il": il, "ilce": ilce, "m2_brut": m2_listesi, "bina_yasi": yas})
-    return np.exp(model.predict(X))
+    return np.exp(model.predict(X)) * FIYAT_CARPANI
 
 
 def tl(sayi):
     return f"{sayi:,.0f}".replace(",", ".") + " TL"
+
+
+def eksen_etiketi(tutar):
+    if tutar >= 1_000_000:
+        return f"{tutar / 1_000_000:,.1f}M".replace(",", ".")
+    return f"{tutar / 1_000:,.0f} bin".replace(",", ".")
 
 
 def grafik_ciz(il, ilce, m2, yas):
@@ -38,7 +48,7 @@ def grafik_ciz(il, ilce, m2, yas):
     return {
         "cizgi": " ".join(f"{x(a)},{y(f)}" for a, f in zip(alanlar, fiyatlar[:-1])),
         "nokta": (x(m2), y(fiyatlar[-1])),
-        "eksen": [(f"{tavan * o / 1000:,.0f} bin".replace(",", "."), y(tavan * o)) for o in (0, 0.5, 1)],
+        "eksen": [(eksen_etiketi(tavan * o), y(tavan * o)) for o in (0, 0.5, 1)],
     }
 
 
