@@ -6,71 +6,56 @@
 <title>Ev Fiyat Tahmini</title>
 <style>
   body{font-family:system-ui,sans-serif;background:#eef2f5;color:#17242d;margin:0;padding:24px 16px}
-  main{max-width:440px;margin:auto}
-  section{background:#fff;border:1px solid #d5dde3;border-radius:10px;padding:20px;margin-bottom:16px}
-  h1{font-size:26px} h2{font-size:17px;margin-top:0}
-  input,button{font:inherit;padding:10px;border-radius:6px;border:1px solid #b8c4cc;box-sizing:border-box}
-  button{background:#14606e;color:#fff;border:0;cursor:pointer}
-  form,.satir{display:flex;gap:8px} input{flex:1;min-width:0}
-  .fiyat{font-size:30px;font-weight:700;margin:16px 0 4px}
-  .hata{color:#a42a1f} small{color:#53636e}
-  #mesajlar{max-height:220px;overflow-y:auto} #mesajlar p{background:#eef2f5;padding:8px 10px;border-radius:6px}
-  #mesajlar p.ben{background:#d8ecef;text-align:right}
+  main{max-width:480px;margin:auto}
+  section,form{background:#fff;border:1px solid #d5dde3;border-radius:10px;padding:20px;margin-bottom:16px}
+  form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  label{display:grid;gap:4px;font-size:14px;min-width:0}
+  input,select,button{font:inherit;padding:10px;border-radius:6px;border:1px solid #b8c4cc;min-width:0;background:#fff}
+  button{grid-column:1/-1;background:#14606e;color:#fff;border:0;cursor:pointer}
+  .fiyat{font-size:30px;font-weight:700;margin:0 0 8px}
+  small{color:#53636e}
 </style>
 </head>
 <body>
 <main>
   <h1>Ev fiyatı tahmini</h1>
+  <form method="POST">
+    <label>Şehir <select name="il" id="il" required></select></label>
+    <label>İlçe <select name="ilce" id="ilce" required></select></label>
+    <label>Brüt m² <input type="number" name="m2" min="50" max="270" value="{{ secim.m2 }}" required></label>
+    <label>Bina yaşı <input type="number" name="yas" min="0" max="31" value="{{ secim.yas }}" required></label>
+    <button>Fiyatı tahmin et</button>
+  </form>
+  {% if mesaj %}<p>{{ mesaj }}</p>{% endif %}
+  {% if sonuc %}
   <section>
-    <form method="POST">
-      <input type="number" name="metrekare" min="50" max="200" step="any" value="{{ metrekare }}" placeholder="Metrekare (50-200)" aria-label="Metrekare" required>
-      <button>Hesapla</button>
-    </form>
-    {% if sonuc %}
-      <p class="fiyat">{{ sonuc.fiyat }}</p>
-      <p>Metrekare fiyatı: {{ sonuc.birim }}</p>
-    {% endif %}
-    {% if hata %}<p class="hata">{{ hata }}</p>{% endif %}
-    <small>Örnek verilerle eğitilmiş bir modelin tahminidir, gerçek piyasa değeri değildir.</small>
+    <p class="fiyat">{{ sonuc.fiyat }}</p>
+    <p>Olası aralık: {{ sonuc.alt }} – {{ sonuc.ust }}</p>
+    <small>Bu ilçede {{ sonuc.sayi }} ilan var. Az ilan, daha az güvenilir tahmin demektir.</small>
   </section>
   <section>
-    <h2>Model grafiği</h2>
-    <svg viewBox="0 0 400 230" width="100%" role="img" aria-label="Metrekare ve fiyat grafiği">
-      {% for v, y in [(0, 200), (2.5, 118), (5, 36)] %}<line x1="50" x2="390" y1="{{ y }}" y2="{{ y }}" stroke="#d5dde3"/><text x="4" y="{{ y + 4 }}" font-size="11">{{ v }} M</text>{% endfor %}
-      {% for m, x in [(50, 50), (100, 163), (150, 277), (200, 390)] %}<text x="{{ x }}" y="218" font-size="11" text-anchor="middle">{{ m }} m²</text>{% endfor %}
-      <line x1="{{ cizgi[0][0] }}" y1="{{ cizgi[0][1] }}" x2="{{ cizgi[1][0] }}" y2="{{ cizgi[1][1] }}" stroke="#14606e" stroke-width="2"/>
-      {% for x, y in noktalar %}<circle cx="{{ x }}" cy="{{ y }}" r="4" fill="#8aa0ab"/>{% endfor %}
-      {% if nokta %}<circle cx="{{ nokta[0] }}" cy="{{ nokta[1] }}" r="7" fill="#d9480f"/>{% endif %}
+    <h2>m²'ye göre fiyat</h2>
+    <svg viewBox="0 0 400 230" width="100%" role="img" aria-label="Metrekareye göre tahmini fiyat grafiği">
+      {% for ad, y in grafik.eksen %}<line x1="60" x2="385" y1="{{ y }}" y2="{{ y }}" stroke="#d5dde3"/><text x="0" y="{{ y + 4 }}" font-size="10">{{ ad }}</text>{% endfor %}
+      {% for m, x in [(50, 60), (110, 147), (170, 235), (230, 322)] %}<text x="{{ x }}" y="218" font-size="11" text-anchor="middle">{{ m }} m²</text>{% endfor %}
+      <polyline points="{{ grafik.cizgi }}" fill="none" stroke="#14606e" stroke-width="2"/>
+      <circle cx="{{ grafik.nokta[0] }}" cy="{{ grafik.nokta[1] }}" r="6" fill="#d9480f"/>
     </svg>
-    <small>Gri: eğitim verisi. Çizgi: modelin öğrendiği doğru. Turuncu: sizin eviniz.</small>
+    <small>Turuncu nokta sizin eviniz.</small>
   </section>
-  <section>
-    <h2>Soru sor</h2>
-    <div id="mesajlar" aria-live="polite"></div>
-    <div class="satir">
-      <input id="soru" placeholder="Örn: 120 m2 ne kadar?" aria-label="Sorunuz">
-      <button id="gonder" type="button">Gönder</button>
-    </div>
-  </section>
+  {% endif %}
+  <small>2020-2021 ilan verisine dayanır; bugünkü fiyatları göstermez. Testte ortanca hata %{{ hata }}.
+  Veri: github.com/busekoseoglu/WebScraping_HousePricePrediction</small>
 </main>
 <script>
-  const soru = document.getElementById("soru"), kutu = document.getElementById("mesajlar");
-  function ekle(metin, sinif) {
-    const p = document.createElement("p");
-    p.textContent = metin; p.className = sinif;
-    kutu.appendChild(p); kutu.scrollTop = kutu.scrollHeight;
+  const ilceler = {{ ilceler|tojson }}, secim = {{ secim|tojson }};
+  const il = document.getElementById("il"), ilce = document.getElementById("ilce");
+  function doldur(kutu, liste, secili) {
+    kutu.replaceChildren(new Option("Seçin", ""), ...liste.map(a => new Option(a, a, false, a === secili)));
   }
-  async function gonder() {
-    const metin = soru.value.trim();
-    if (!metin) return;
-    ekle(metin, "ben"); soru.value = "";
-    try {
-      const r = await fetch("/chat", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({message: metin})});
-      ekle((await r.json()).reply, "");
-    } catch { ekle("Bağlantı kurulamadı, tekrar deneyin.", ""); }
-  }
-  document.getElementById("gonder").onclick = gonder;
-  soru.onkeydown = e => { if (e.key === "Enter") gonder(); };
+  doldur(il, Object.keys(ilceler), secim.il);
+  doldur(ilce, ilceler[il.value] || [], secim.ilce);
+  il.onchange = () => doldur(ilce, ilceler[il.value] || []);
 </script>
 </body>
 </html>

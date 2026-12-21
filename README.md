@@ -1,10 +1,10 @@
 # Ev Fiyat Tahmini
 https://ev-fiyat-tahmin.onrender.com
 
-Metrekareye göre ev fiyatı tahmin eden, Docker ile paketlenmiş Flask uygulaması.
-Model: scikit-learn doğrusal regresyon, `veri.csv` içindeki 10 örnek kayıtla eğitilir (gerçek piyasa verisi değildir).
-Sohbet botu (`chatbot.py`) TF-IDF ve kosinüs benzerliğiyle sorunun niyetini tanır; dış API gerektirmez.
-Sayfada eğitim verisi, regresyon doğrusu ve girilen ev grafik olarak gösterilir.
+Şehir, ilçe, brüt m² ve bina yaşına göre ev fiyatı tahmin eden, Docker ile paketlenmiş Flask uygulaması.
+
+- Veri: `veri.csv`, 2020-2021 satılık daire ilanları (temizlenmiş). Kaynak: https://github.com/busekoseoglu/WebScraping_HousePricePrediction
+- Model: scikit-learn rastgele orman; verinin %20'si ile test edilir (`model_egit.py`).
 
 ## Çalıştırma
     docker build -t ev-fiyat .

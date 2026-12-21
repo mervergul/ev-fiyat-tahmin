@@ -1,80 +1,68 @@
 import pickle
-import re
 
+import numpy as np
 import pandas as pd
-from flask import Flask, jsonify, render_template, request
-
-from chatbot import NIYETLER, niyet_bul
+from flask import Flask, render_template, request
 
 app = Flask(__name__)
 
 with open("model.pkl", "rb") as f:
-    model = pickle.load(f)
+    paket = pickle.load(f)
+model, veri = paket["model"], paket["veri"]
 
-# Modelin eğitim verisi 50-200 m² arasında; dışındaki tahmin güvenilmez
-EN_AZ, EN_COK = 50, 200
+# Seçim kutuları: her şehrin veride bulunan ilçeleri
+ILCELER = {il: sorted(g["ilce"].unique()) for il, g in veri.groupby("il")}
 
 
-def fiyat_hesapla(m2):
-    return float(model.predict(pd.DataFrame({"metrekare": [m2]}))[0])
+def tahmin_et(il, ilce, m2_listesi, yas):
+    X = pd.DataFrame({"il": il, "ilce": ilce, "m2_brut": m2_listesi, "bina_yasi": yas})
+    return np.exp(model.predict(X))
 
 
 def tl(sayi):
     return f"{sayi:,.0f}".replace(",", ".") + " TL"
 
 
-def aralik_uyarisi():
-    return f"Lütfen {EN_AZ} ile {EN_COK} m² arasında bir değer girin."
+def grafik_ciz(il, ilce, m2, yas):
+    """Aynı ilçe ve yaş için m² değiştikçe tahmin (SVG koordinatları)."""
+    alanlar = list(range(50, 271, 10))
+    fiyatlar = tahmin_et(il, ilce, alanlar + [m2], yas)
+    tavan = fiyatlar.max() * 1.1
 
+    def x(a):
+        return round(60 + (a - 50) * 320 / 220, 1)
 
-def cevap_ver(mesaj):
-    m = mesaj.replace("İ", "i").lower()
-    eslesme = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:m2|m²|metre ?kare)", m)
-    if eslesme:
-        m2 = float(eslesme.group(1).replace(",", "."))
-        if not EN_AZ <= m2 <= EN_COK:
-            return aralik_uyarisi()
-        return f"{m2:g} m² için modelin tahmini: {tl(fiyat_hesapla(m2))}."
-    niyet, skor = niyet_bul(mesaj)
-    if niyet:
-        return f"{NIYETLER[niyet][1]} (benzerlik: %{skor * 100:.0f})"
-    return "Bunu henüz bilmiyorum. Fiyat, tapu, kredi veya model hakkında sorabilirsiniz."
+    def y(f):
+        return round(200 - f * 180 / tavan, 1)
 
-
-veri = pd.read_csv("veri.csv")
-
-
-def konum(m2, fiyat):
-    """Değeri grafikteki (SVG) koordinata çevirir."""
-    return round(50 + (m2 - 50) * 340 / 150, 1), round(200 - fiyat * 180 / 5_500_000, 1)
+    return {
+        "cizgi": " ".join(f"{x(a)},{y(f)}" for a, f in zip(alanlar, fiyatlar[:-1])),
+        "nokta": (x(m2), y(fiyatlar[-1])),
+        "eksen": [(f"{tavan * o / 1000:,.0f} bin".replace(",", "."), y(tavan * o)) for o in (0, 0.5, 1)],
+    }
 
 
 @app.route("/", methods=["GET", "POST"])
 def index():
-    sonuc = hata = nokta = None
-    metrekare = ""
+    secim = {"il": "", "ilce": "", "m2": "", "yas": ""}
+    sonuc = grafik = mesaj = None
     if request.method == "POST":
-        metrekare = request.form.get("metrekare", "")
+        secim = {k: request.form.get(k, "") for k in secim}
         try:
-            m2 = float(metrekare.replace(",", "."))
-        except ValueError:
-            m2 = 0
-        if EN_AZ <= m2 <= EN_COK:
-            fiyat = fiyat_hesapla(m2)
-            sonuc = {"fiyat": tl(fiyat), "birim": tl(fiyat / m2)}
-            nokta = konum(m2, fiyat)
+            m2, yas = float(secim["m2"]), int(secim["yas"])
+            gecerli = secim["ilce"] in ILCELER[secim["il"]] and 50 <= m2 <= 270 and 0 <= yas <= 31
+        except (ValueError, KeyError):
+            gecerli = False
+        if gecerli:
+            fiyat = tahmin_et(secim["il"], secim["ilce"], [m2], yas)[0]
+            h = paket["hata"]
+            sayi = int((veri["ilce"].eq(secim["ilce"]) & veri["il"].eq(secim["il"])).sum())
+            sonuc = {"fiyat": tl(fiyat), "alt": tl(fiyat * (1 - h)), "ust": tl(fiyat * (1 + h)), "sayi": sayi}
+            grafik = grafik_ciz(secim["il"], secim["ilce"], m2, yas)
         else:
-            hata = aralik_uyarisi()
-    return render_template("index.html", sonuc=sonuc, hata=hata, metrekare=metrekare,
-                           nokta=nokta, noktalar=[konum(x, y) for x, y in veri.values],
-                           cizgi=[konum(x, fiyat_hesapla(x)) for x in (EN_AZ, EN_COK)])
-
-
-@app.route("/chat", methods=["POST"])
-def chat():
-    data = request.get_json(silent=True) or {}
-    mesaj = str(data.get("message", "")).strip()
-    return jsonify({"reply": cevap_ver(mesaj) if mesaj else "Lütfen bir soru yazın."})
+            mesaj = "Şehir ve ilçe seçin; m² 50-270, bina yaşı 0-31 olmalı."
+    return render_template("index.html", ilceler=ILCELER, secim=secim, sonuc=sonuc,
+                           grafik=grafik, mesaj=mesaj, hata=round(paket["hata"] * 100))
 
 
 if __name__ == "__main__":
