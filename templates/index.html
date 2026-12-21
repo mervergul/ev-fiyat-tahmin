@@ -34,6 +34,17 @@
     <small>Örnek verilerle eğitilmiş bir modelin tahminidir, gerçek piyasa değeri değildir.</small>
   </section>
   <section>
+    <h2>Model grafiği</h2>
+    <svg viewBox="0 0 400 230" width="100%" role="img" aria-label="Metrekare ve fiyat grafiği">
+      {% for v, y in [(0, 200), (2.5, 118), (5, 36)] %}<line x1="50" x2="390" y1="{{ y }}" y2="{{ y }}" stroke="#d5dde3"/><text x="4" y="{{ y + 4 }}" font-size="11">{{ v }} M</text>{% endfor %}
+      {% for m, x in [(50, 50), (100, 163), (150, 277), (200, 390)] %}<text x="{{ x }}" y="218" font-size="11" text-anchor="middle">{{ m }} m²</text>{% endfor %}
+      <line x1="{{ cizgi[0][0] }}" y1="{{ cizgi[0][1] }}" x2="{{ cizgi[1][0] }}" y2="{{ cizgi[1][1] }}" stroke="#14606e" stroke-width="2"/>
+      {% for x, y in noktalar %}<circle cx="{{ x }}" cy="{{ y }}" r="4" fill="#8aa0ab"/>{% endfor %}
+      {% if nokta %}<circle cx="{{ nokta[0] }}" cy="{{ nokta[1] }}" r="7" fill="#d9480f"/>{% endif %}
+    </svg>
+    <small>Gri: eğitim verisi. Çizgi: modelin öğrendiği doğru. Turuncu: sizin eviniz.</small>
+  </section>
+  <section>
     <h2>Soru sor</h2>
     <div id="mesajlar" aria-live="polite"></div>
     <div class="satir">
