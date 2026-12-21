@@ -17,7 +17,7 @@
 
 ## 📊 Veri Seti ve Model
 
-* **Veri (`veri.csv`):** 2020–2021 satılık daire ilanları (temizlenmiş).  
+* **Veri (`veri.csv`):** 2020–2021 dönemine ait temizlenmiş satılık daire ilanları. Tarihsel veri seti olduğu için fiyatlar `FIYAT_CARPANI` ile 2026 piyasa koşullarına ölçeklendirilmiştir.  
   Kaynak: [busekoseoglu/WebScraping_HousePricePrediction](https://github.com/busekoseoglu/WebScraping_HousePricePrediction)
 * **Model (`model_egit.py`):** `scikit-learn` tabanlı `RandomForestRegressor` (100 ağaç).  
   * Kategorik sütunlar (`il`, `ilce`) `OneHotEncoder` ile dönüştürülür.
