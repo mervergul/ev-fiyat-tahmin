@@ -1,118 +1,80 @@
-import os
-import re
 import pickle
-import numpy as np
-from flask import Flask, render_template, request, jsonify
-from google import genai
-from google.genai import types
+import re
+
+import pandas as pd
+from flask import Flask, jsonify, render_template, request
 
 app = Flask(__name__)
 
-# Eğitilmiş fiyat tahmin modelini yükle
 with open("model.pkl", "rb") as f:
     model = pickle.load(f)
 
-# Google AI Studio (AQ. / AIza...) istemcisini başlat
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-client = None
-if GEMINI_API_KEY:
-    if GEMINI_API_KEY.startswith("AQ."):
-        client = genai.Client(vertexai=True, api_key=GEMINI_API_KEY)
-    else:
-        client = genai.Client(api_key=GEMINI_API_KEY)
+# Modelin eğitim verisi 50-200 m² arasında; dışındaki tahmin güvenilmez
+EN_AZ, EN_COK = 50, 200
 
 
-def akilli_emlak_asistani(mesaj: str) -> str:
-    """API bağlantısı yoksa veya kota dolarsa yerel ML modeli ve emlak kurallarıyla yanıt üretir."""
-    m = mesaj.lower()
+def fiyat_hesapla(m2):
+    return float(model.predict(pd.DataFrame({"metrekare": [m2]}))[0])
 
-    # Mesajın içinde metrekare geçiyorsa doğrudan eğitilmiş ML modelinden fiyat hesapla
-    m2_eslesme = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:m2|m²|metrekare|metre kare)", m)
-    if m2_eslesme:
-        deger = float(m2_eslesme.group(1).replace(",", "."))
-        tahmin = model.predict(np.array([[deger]]))[0]
-        return (
-            f"Makine öğrenmesi modelimize göre {deger:g} m² büyüklüğündeki bir evin "
-            f"tahmini piyasa değeri yaklaşık {tahmin:,.2f} TL'dir. "
-            "Konum, bina yaşı ve cephe gibi faktörler fiyatı ±%15 etkileyebilir."
-        )
 
-    if any(k in m for k in ["merhaba", "selam", "iyi günler", "hey"]):
-        return "Merhaba! Ben AI Emlak Danışmanı. Bana istediğiniz metrekareyi (örneğin '120 m2 ev ne kadar?') veya ev alım-satım sorularınızı sorabilirsiniz."
+def tl(sayi):
+    return f"{sayi:,.0f}".replace(",", ".") + " TL"
 
-    if any(k in m for k in ["dikkat", "alırken", "tapu", "iskan", "deprem"]):
-        return (
-            "Ev alırken dikkat etmeniz gereken en önemli 4 nokta: "
-            "1) Binanın iskan (yapı kullanma izin) belgesi ve kat mülkiyeti tapusu olması, "
-            "2) Deprem yönetmeliğine uygunluğu ve zemin etüdü, "
-            "3) Tapu üzerinde ipotek veya haciz kaydı bulunmaması, "
-            "4) Ulaşım, okul ve çevre altyapı imkanlarıdır."
-        )
 
-    if any(k in m for k in ["kredi", "faiz", "peşinat", "ödeme"]):
-        return (
-            "Konut kredisi kullanırken bankalar genellikle ekspertiz değerinin belirli bir oranına kadar kredi kullandırır. "
-            "Aylık taksitlerin hane gelirinizin %40'ını geçmemesine dikkat etmeniz bütçe sağlığınız için önemlidir."
-        )
+def aralik_uyarisi():
+    return f"Lütfen {EN_AZ} ile {EN_COK} m² arasında bir değer girin."
 
-    if any(k in m for k in ["yatırım", "kira", "amortisman", "mantıklı"]):
-        return (
-            "Emlak yatırımında amortisman süresi (ev fiyatının aylık kiraya bölünmesi) Türkiye ortalamasında 14–18 yıl aralığındadır. "
-            "Gelişmekte olan ulaşım akslarına yakın 1+1 ve 2+1 daireler genellikle daha hızlı kira getirisi sağlar."
-        )
 
-    if any(k in m for k in ["nasıl hesap", "model", "algoritma", "tahmin"]):
-        return (
-            "Fiyat tahmin sistemimiz Python ve Scikit-learn kütüphanesiyle eğitilmiş bir Regresyon modeli kullanmaktadır. "
-            "Girdiğiniz metrekare değerini geçmiş emlak verilerinden öğrenilen katsayılarla işleyerek anlık piyasa tahmini üretir."
-        )
+# (anahtar kelime başlangıçları, cevap)
+CEVAPLAR = [
+    (("merhaba", "selam"), "Merhaba! '120 m2' gibi yazarsanız tahmini fiyatı söylerim."),
+    (("tapu", "iskan", "deprem", "dikkat"),
+     "Ev alırken iskan belgesini, tapudaki ipotek/haciz kaydını ve binanın deprem durumunu kontrol edin."),
+    (("kredi", "faiz", "peşinat"),
+     "Kredi tutarı ve faizi bankaya göre değişir; güncel teklifleri bankalardan alın."),
+    (("nasıl", "model", "nereden", "veri"),
+     "Fiyat, 10 örnek kayıtla eğitilen doğrusal regresyon modelinden gelir. Gerçek piyasa verisi değildir."),
+]
 
-    return (
-        "Emlak danışmanı olarak metrekare bazlı anlık fiyat hesabı (örn. '145 m2 ev fiyatı nedir?'), "
-        "tapu/iskan kontrolleri, konut kredisi ve kira amortismanı konularında yardımcı olabilirim. Hangi konuda bilgi istersiniz?"
-    )
+
+def cevap_ver(mesaj):
+    m = mesaj.replace("İ", "i").lower()
+    eslesme = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:m2|m²|metre ?kare)", m)
+    if eslesme:
+        m2 = float(eslesme.group(1).replace(",", "."))
+        if not EN_AZ <= m2 <= EN_COK:
+            return aralik_uyarisi()
+        return f"{m2:g} m² için modelin tahmini: {tl(fiyat_hesapla(m2))}."
+    kelimeler = re.findall(r"\w+", m)
+    for anahtarlar, cevap in CEVAPLAR:
+        if any(k.startswith(anahtarlar) for k in kelimeler):
+            return cevap
+    return "Bunu bilmiyorum. Fiyat için '120 m2' yazın ya da tapu, kredi veya modeli sorun."
 
 
 @app.route("/", methods=["GET", "POST"])
 def index():
-    tahmin = None
-    metrekare = None
+    sonuc = hata = None
+    metrekare = ""
     if request.method == "POST":
-        metrekare = float(request.form["metrekare"])
-        sonuc = model.predict(np.array([[metrekare]]))[0]
-        tahmin = f"{sonuc:,.2f} TL"
-    return render_template("index.html", tahmin=tahmin, metrekare=metrekare)
+        metrekare = request.form.get("metrekare", "")
+        try:
+            m2 = float(metrekare.replace(",", "."))
+        except ValueError:
+            m2 = 0
+        if EN_AZ <= m2 <= EN_COK:
+            fiyat = fiyat_hesapla(m2)
+            sonuc = {"fiyat": tl(fiyat), "birim": tl(fiyat / m2)}
+        else:
+            hata = aralik_uyarisi()
+    return render_template("index.html", sonuc=sonuc, hata=hata, metrekare=metrekare)
 
 
 @app.route("/chat", methods=["POST"])
 def chat():
-    data = request.get_json()
-    kullanici_mesaji = data.get("message", "")
-
-    if not kullanici_mesaji.strip():
-        return jsonify({"reply": "Lütfen bir soru yazın."})
-
-    # Önce Gemini API ile yanıt almayı dene
-    if client:
-        try:
-            response = client.models.generate_content(
-                model="gemini-2.5-flash",
-                contents=kullanici_mesaji,
-                config=types.GenerateContentConfig(
-                    system_instruction=(
-                        "Sen profesyonel, yardımsever bir Türk emlak danışmanısın. "
-                        "Kullanıcılara ev fiyatları, metrekare hesabı, konut kredisi, "
-                        "ev alım-satım süreçleri ve yatırım konularında kısa, net ve samimi Türkçe cevaplar ver."
-                    )
-                )
-            )
-            if response and response.text:
-                return jsonify({"reply": response.text})
-        except Exception:
-            # API kota veya yetkilendirme hatası verirse kesintisiz yedek asistana geç
-            pass
-
-    return jsonify({"reply": akilli_emlak_asistani(kullanici_mesaji)})
+    data = request.get_json(silent=True) or {}
+    mesaj = str(data.get("message", "")).strip()
+    return jsonify({"reply": cevap_ver(mesaj) if mesaj else "Lütfen bir soru yazın."})
 
 
 if __name__ == "__main__":
