@@ -8,7 +8,7 @@ app = Flask(__name__)
 
 # 2020-2021 veri.csv fiyatlarını 2026 güncel piyasa seviyesine taşımak için katsayı.
 # Kendi ilçenizdeki gerçek ilan fiyatlarına göre bu sayıyı (örn. 7.0 - 12.0) güncelleyebilirsiniz.
-FIYAT_CARPANI = 8.0
+FIYAT_CARPANI = 12.0
 
 with open("model.pkl", "rb") as f:
     paket = pickle.load(f)
