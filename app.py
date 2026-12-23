@@ -65,16 +65,36 @@ def kat_carpani_hesapla(bulundugu_kat, toplam_kat):
         return 1.06  # İdeal ara kat
     return 1.02
 
-def kat_carpani_hesapla(bulundugu_kat, toplam_kat):
-    if bulundugu_kat <= 0:
-        return 0.88  # Bodrum / Bahçe katı
-    elif bulundugu_kat == 1:
-        return 0.95  # Giriş / 1. kat
-    elif bulundugu_kat == toplam_kat:
-        return 0.94  # Çatı / En üst kat
-    elif bulundugu_kat >= toplam_kat * 0.4 and bulundugu_kat <= toplam_kat * 0.8:
-        return 1.06  # İdeal ara kat
-    return 1.02
+def kira_carpani_hesapla(il, oda, deniz, yas):
+    ay = 195
+    
+    il_k = il.lower().strip()
+    if il_k in ["istanbul", "mugla", "antalya", "izmir"]:
+        ay += 40
+    elif il_k in ["ankara", "bursa", "kocaeli", "mersin", "adana"]:
+        ay += 10
+    else:
+        ay -= 15
+
+    if deniz == "sahil":
+        ay += 35
+    elif deniz == "yakin":
+        ay += 15
+
+    if oda == "1+1":
+        ay -= 25
+    elif oda == "2+1":
+        ay -= 10
+    elif oda in ["4+1", "5+1+"]:
+        ay += 15
+
+    if yas <= 3:
+        ay += 15
+    elif yas >= 20:
+        ay -= 15
+
+    return max(140, min(320, ay))
+
 
 
 # BURAYA YAPIŞTIR:
@@ -166,7 +186,9 @@ def index():
         "il": "istanbul", "ilce": "", "m2": "120", "yas": "5",
         "toplam_kat": "10", "bulundugu_kat": "4", "oda": "3+1", "deniz": "yok"
     }
-    sonuc = grafik = mesaj = None
+sonuc = grafik = mesaj = None
+
+
 
     if request.method == "POST":
         secim = {k: request.form.get(k, secim[k]) for k in secim}
@@ -196,17 +218,22 @@ def index():
             h = paket["hata"]
             sayi = int((veri["ilce"].str.lower().eq(secim["ilce"].lower()) & veri["il"].str.lower().eq(secim["il"].lower())).sum())
 
+                       sayi = int((veri["ilce"].str.lower().eq(secim["ilce"].lower()) & veri["il"].str.lower().eq(secim["il"].lower())).sum())
+
+            kira_ayi = kira_carpani_hesapla(secim["il"], secim["oda"], secim["deniz"], yas)
+
             sonuc = {
                 "fiyat": tl(fiyat),
                 "alt": tl(fiyat * (1 - h)),
                 "ust": tl(fiyat * (1 + h)),
                 "m2_fiyat": tl(fiyat / m2),
-                "kira": tl(fiyat / 200),
-                "amortisman": round(200 / 12, 1),
+                "kira": tl(fiyat / kira_ayi),
+                "amortisman": round(kira_ayi / 12, 1),
                 "sayi": sayi,
                 "kaynak": kaynak,
             }
             grafik = grafik_ciz(secim["il"], secim["ilce"], m2, yas, ek_carpan)
+
         else:
             mesaj = "Lütfen geçerli değerler girin (m²: 50–270, yaş: 0–50, daire katı ≤ bina kat sayısı)."
 
