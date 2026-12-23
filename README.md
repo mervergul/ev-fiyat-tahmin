@@ -1,41 +1,25 @@
 # 🏠 Ev Fiyat Tahmin Sistemi
 
-Şehir, ilçe, brüt metrekare ve bina yaşına göre ev fiyatı tahmin eden, **Docker** ile paketlenmiş ve **Render** üzerinde canlı yayına alınmış Flask web uygulaması.
+81 il destekli, makine öğrenmesi tabanlı gayrimenkul değerleme ve yatırım analizi web uygulaması.
 
-🔗 **Canlı Demo:** [Uygulamayı Aç](https://ev-fiyat-tahmin.onrender.com)
+**Canlı Demo:**[Uygulamayı Aç] (https://ev-fiyat-tahmin.onrender.com)
 
----
+## Özellikler
+- **81 İl ve İlçe Desteği:** Türkiye'deki tüm iller ve popüler ilçeleri için dinamik fiyat tahmini.
+- **Hibrit Tahmin Altyapısı:** Eğitim veri setinde (`veri.csv`) yer alan il/ilçelerde `RandomForestRegressor` modeli (`model.pkl`), diğer bölgelerde ise bölgesel taban m² fiyatı ve özellik çarpanları kullanılır.
+- **Gelişmiş Parametreler:** Brüt m², oda sayısı, bina yaşı, bina toplam kat sayısı, dairenin bulunduğu kat ve denize yakınlık bilgilerini hesaba katar.
+- **Dinamik Kira ve Amortisman Hesabı:** Şehre, oda sayısına, denize yakınlığa ve bina yaşına göre değişen tahmini aylık kira ve geri dönüş (amortisman) süresi.
+- **Görselleştirme:** Seçilen özelliklere göre m²'ye bağlı fiyat değişimini gösteren interaktif SVG grafiği.
+- **Modern Arayüz:** Koyu tema (Dark Mode) ve pembe vurgulu responsive tasarım.
 
-## ✨ Özellikler
+## Kullanılan Teknolojiler
+- **Backend:** Python, Flask
+- **Makine Öğrenmesi & Veri:** scikit-learn (`RandomForestRegressor`), pandas, numpy
+- **Frontend:** HTML5, CSS3, JavaScript, SVG
+- **Yayınlama (Deploy):** Docker, Render
 
-* **Çok Değişkenli Fiyat Tahmini:** İl, ilçe, brüt m² (`50–270`) ve bina yaşı (`0–31`) değerlerine göre tahmini satış fiyatı üretir.
-* **Güncel Piyasa Ölçeklendirmesi:** 2020–2021 dönemine ait tarihsel veri seti üzerinden eğitilen modelin çıktıları, `app.py` içindeki `FIYAT_CARPANI` katsayısıyla günümüz piyasa koşullarına ölçeklendirilir.
-* **Alt–Üst Fiyat Aralığı ve Grafik:** Modelin test verisindeki ortanca hata payına göre güven bandı sunar ve aynı ilçe/bina yaşı için m² değiştikçe fiyatın nasıl yükseldiğini SVG grafikle gösterir.
-* **Docker & Bulut Desteği:** Uygulama `Dockerfile` üzerinden otomatik olarak model eğitimi yapıp (`model_egit.py`) Gunicorn ile ayağa kalkacak şekilde yapılandırılmıştır.
-
----
-
-## 📊 Veri Seti ve Model
-
-* **Veri (`veri.csv`):** 2020–2021 dönemine ait temizlenmiş satılık daire ilanları. Tarihsel veri seti olduğu için fiyatlar `FIYAT_CARPANI` ile 2026 piyasa koşullarına ölçeklendirilmiştir.  
-  Kaynak: [busekoseoglu/WebScraping_HousePricePrediction](https://github.com/busekoseoglu/WebScraping_HousePricePrediction)
-* **Model (`model_egit.py`):** `scikit-learn` tabanlı `RandomForestRegressor` (100 ağaç).  
-  * Kategorik sütunlar (`il`, `ilce`) `OneHotEncoder` ile dönüştürülür.
-  * Aşırı pahalı evlerin sapmasını azaltmak için hedef değişken (`fiyat`) logaritmik ölçekte eğitilir.
-  * Verinin %20'si test için ayrılır ve ortanca yüzde hata hesaplanarak modele (`model.pkl`) kaydedilir.
-
----
-
-## 🛠️ Kullanılan Teknolojiler
-
-* **Backend:** Python, Flask, Gunicorn
-* **Veri & Makine Öğrenmesi:** Pandas, NumPy, Scikit-learn
-* **DevOps:** Docker, Render.com
-
----
-
-## 🚀 Docker ile Yerelde Çalıştırma
-
-1. **İmajı oluşturun:**
-   ```bash
-   docker build -t ev-fiyat .
+## Proje Yapısı
+- `app.py`: Flask uygulaması, tahmin mantığı, 81 il/ilçe sözlüğü ve dinamik amortisman hesaplamaları.
+- `templates/index.html`: Koyu temalı kullanıcı arayüzü ve grafik gösterimi.
+- `model.pkl`: Önceden eğitilmiş makine öğrenmesi modeli.
+- `veri.csv`: 2020–2021 dönemine ait örnek emlak ilan verisi (2026 piyasa katsayısıyla ölçeklendirilmiştir).
