@@ -1,61 +1,306 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ev Fiyat Tahmini</title>
-<style>
-  body{font-family:system-ui,sans-serif;background:#eef2f5;color:#17242d;margin:0;padding:24px 16px}
-  main{max-width:480px;margin:auto}
-  section,form{background:#fff;border:1px solid #d5dde3;border-radius:10px;padding:20px;margin-bottom:16px}
-  form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  label{display:grid;gap:4px;font-size:14px;min-width:0}
-  input,select,button{font:inherit;padding:10px;border-radius:6px;border:1px solid #b8c4cc;min-width:0;background:#fff}
-  button{grid-column:1/-1;background:#14606e;color:#fff;border:0;cursor:pointer}
-  .fiyat{font-size:30px;font-weight:700;margin:0 0 8px}
-  small{color:#53636e}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ev Fiyat Tahmin Sistemi</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at top, #1e293b 0%, #0f172a 60%, #020617 100%);
+            color: #f1f5f9;
+            margin: 0;
+            padding: 32px 16px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .container {
+            width: 100%;
+            max-width: 680px;
+            background: rgba(30, 41, 59, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid #334155;
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+        }
+        h1 {
+            margin: 0 0 6px 0;
+            font-size: 26px;
+            color: #f8fafc;
+            text-align: center;
+        }
+        .subtitle {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+        .field input, .field select {
+            width: 100%;
+            padding: 11px 13px;
+            border-radius: 10px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #f8fafc;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .field input:focus, .field select:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+        }
+        .btn-predict {
+            width: 100%;
+            margin-top: 20px;
+            padding: 13px;
+            background: linear-gradient(90deg, #059669 0%, #10b981 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+            transition: transform 0.15s, box-shadow 0.2s;
+        }
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(16, 185, 129, 0.45);
+        }
+        .error-box {
+            margin-top: 16px;
+            padding: 12px 14px;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+            border-radius: 10px;
+            font-size: 14px;
+            text-align: center;
+        }
+        .result-box {
+            margin-top: 24px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(5, 150, 105, 0.08) 100%);
+            border: 1px solid #10b981;
+            border-radius: 14px;
+            text-align: center;
+        }
+        .result-price {
+            font-size: 32px;
+            font-weight: 800;
+            color: #34d399;
+            margin: 4px 0 8px 0;
+        }
+        .result-range {
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+        .result-note {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 14px;
+        }
+        .stat-card {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 13px;
+            text-align: center;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+        .stat-value {
+            font-size: 15px;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+        .chart-card {
+            margin-top: 20px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 18px;
+        }
+        .chart-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 10px;
+        }
+        .footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #64748b;
+        }
+        @media (max-width: 520px) {
+            .form-grid, .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
 </head>
 <body>
-<main>
-  <h1>Ev fiyatı tahmini</h1>
-  <form method="POST">
-    <label>Şehir <select name="il" id="il" required></select></label>
-    <label>İlçe <select name="ilce" id="ilce" required></select></label>
-    <label>Brüt m² <input type="number" name="m2" min="50" max="270" value="{{ secim.m2 }}" required></label>
-    <label>Bina yaşı <input type="number" name="yas" min="0" max="31" value="{{ secim.yas }}" required></label>
-    <button>Fiyatı tahmin et</button>
-  </form>
-  {% if mesaj %}<p>{{ mesaj }}</p>{% endif %}
-  {% if sonuc %}
-  <section>
-    <p class="fiyat">{{ sonuc.fiyat }}</p>
-    <p>Olası aralık: {{ sonuc.alt }} – {{ sonuc.ust }}</p>
-    <small>Bu ilçede {{ sonuc.sayi }} ilan var. Az ilan, daha az güvenilir tahmin demektir.</small>
-  </section>
-  <section>
-    <h2>m²'ye göre fiyat</h2>
-    <svg viewBox="0 0 400 230" width="100%" role="img" aria-label="Metrekareye göre tahmini fiyat grafiği">
-      {% for ad, y in grafik.eksen %}<line x1="60" x2="385" y1="{{ y }}" y2="{{ y }}" stroke="#d5dde3"/><text x="0" y="{{ y + 4 }}" font-size="10">{{ ad }}</text>{% endfor %}
-      {% for m, x in [(50, 60), (110, 147), (170, 235), (230, 322)] %}<text x="{{ x }}" y="218" font-size="11" text-anchor="middle">{{ m }} m²</text>{% endfor %}
-      <polyline points="{{ grafik.cizgi }}" fill="none" stroke="#14606e" stroke-width="2"/>
-      <circle cx="{{ grafik.nokta[0] }}" cy="{{ grafik.nokta[1] }}" r="6" fill="#d9480f"/>
-    </svg>
-    <small>Turuncu nokta sizin eviniz.</small>
-  </section>
-  {% endif %}
-  <small>2020-2021 ilan verisine dayanır; bugünkü fiyatları göstermez. Testte ortanca hata %{{ hata }}.
-  Veri: github.com/busekoseoglu/WebScraping_HousePricePrediction</small>
-</main>
-<script>
-  const ilceler = {{ ilceler|tojson }}, secim = {{ secim|tojson }};
-  const il = document.getElementById("il"), ilce = document.getElementById("ilce");
-  function doldur(kutu, liste, secili) {
-    kutu.replaceChildren(new Option("Seçin", ""), ...liste.map(a => new Option(a, a, false, a === secili)));
-  }
-  doldur(il, Object.keys(ilceler), secim.il);
-  doldur(ilce, ilceler[il.value] || [], secim.ilce);
-  il.onchange = () => doldur(ilce, ilceler[il.value] || []);
-</script>
+    <div class="container">
+        <h1>🏠 Ev Fiyat Tahmin Sistemi</h1>
+        <div class="subtitle">81 il destekli, makine öğrenmesi tabanlı gayrimenkul değerleme</div>
+
+        <form method="POST">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="il">Şehir (81 İl)</label>
+                    <select name="il" id="il" onchange="ilceGuncelle()">
+                        {% for il in tum_iller %}
+                            <option value="{{ il }}" {% if secim.il == il %}selected{% endif %}>
+                                {{ il|capitalize }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="ilce">İlçe / Semt</label>
+                    <input type="text" name="ilce" id="ilce" list="ilce-listesi" value="{{ secim.ilce }}" placeholder="İlçe seçin veya yazın">
+                    <datalist id="ilce-listesi"></datalist>
+                </div>
+
+                <div class="field">
+                    <label for="m2">Brüt m²</label>
+                    <input type="number" name="m2" id="m2" min="50" max="270" value="{{ secim.m2 }}" required>
+                </div>
+
+                <div class="field">
+                    <label for="oda">Oda Sayısı</label>
+                    <select name="oda" id="oda">
+                        {% for o in ["1+1", "2+1", "3+1", "4+1", "5+1+"] %}
+                            <option value="{{ o }}" {% if secim.oda == o %}selected{% endif %}>{{ o }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="yas">Bina Yaşı</label>
+                    <input type="number" name="yas" id="yas" min="0" max="50" value="{{ secim.yas }}" required>
+                </div>
+
+                <div class="field">
+                    <label for="deniz">Denize Yakınlık</label>
+                    <select name="deniz" id="deniz">
+                        <option value="yok" {% if secim.deniz == "yok" %}selected{% endif %}>Yok / Şehir İçi</option>
+                        <option value="uzak" {% if secim.deniz == "uzak" %}selected{% endif %}>Uzak (1+ km)</option>
+                        <option value="yakin" {% if secim.deniz == "yakin" %}selected{% endif %}>Yakın (Yürüme Mesafesi)</option>
+                        <option value="sahil" {% if secim.deniz == "sahil" %}selected{% endif %}>Deniz Kenarı / Manzaralı</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="toplam_kat">Bina Toplam Kat Sayısı</label>
+                    <input type="number" name="toplam_kat" id="toplam_kat" min="1" max="60" value="{{ secim.toplam_kat }}" required>
+                </div>
+
+                <div class="field">
+                    <label for="bulundugu_kat">Dairenin Bulunduğu Kat</label>
+                    <input type="number" name="bulundugu_kat" id="bulundugu_kat" min="0" max="60" value="{{ secim.bulundugu_kat }}" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-predict">Fiyatı Tahmin Et</button>
+        </form>
+
+        {% if mesaj %}
+            <div class="error-box">{{ mesaj }}</div>
+        {% endif %}
+
+        {% if sonuc %}
+            <div class="result-box">
+                <div style="font-size:13px; color:#a7f3d0; font-weight:600;">Tahmini Piyasa Değeri</div>
+                <div class="result-price">{{ sonuc.fiyat }}</div>
+                <div class="result-range">Olası aralık (±%{{ hata }}): {{ sonuc.alt }} – {{ sonuc.ust }}</div>
+                <div class="result-note">
+                    {% if sonuc.kaynak == "ml" %}
+                        Model tahmini (bu ilçede {{ sonuc.sayi }} eğitim ilanı var) + özellik katsayıları.
+                    {% else %}
+                        Bu il/ilçe veri setinde yer almadığından bölgesel taban m² ve özellik katsayıları ile hesaplandı.
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">m² Birim Fiyatı</div>
+                    <div class="stat-value">{{ sonuc.m2_fiyat }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Tahmini Aylık Kira</div>
+                    <div class="stat-value">~{{ sonuc.kira }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Amortisman Süresi</div>
+                    <div class="stat-value">~{{ sonuc.amortisman }} yıl</div>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if grafik %}
+            <div class="chart-card">
+                <div class="chart-title">m²'ye Göre Fiyat Değişimi (Seçili Özelliklerle)</div>
+                <svg viewBox="0 0 400 220" width="100%" height="220">
+                    {% for etiket, y_pos in grafik.eksen %}
+                        <line x1="55" y1="{{ y_pos }}" x2="385" y2="{{ y_pos }}" stroke="#334155" stroke-width="1"/>
+                        <text x="50" y="{{ y_pos + 4 }}" fill="#94a3b8" font-size="11" text-anchor="end">{{ etiket }}</text>
+                    {% endfor %}
+                    <polyline fill="none" stroke="#10b981" stroke-width="3" points="{{ grafik.cizgi }}"/>
+                    <circle cx="{{ grafik.nokta[0] }}" cy="{{ grafik.nokta[1] }}" r="6" fill="#f97316" stroke="#ffffff" stroke-width="2"/>
+                </svg>
+                <div style="font-size:12px; color:#94a3b8; text-align:center;">
+                    Turuncu nokta sizin seçtiğiniz metrekareyi gösterir.
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="footer">
+            2020–2021 ilan verisi RandomForestRegressor ile eğitilip 2026 piyasa katsayısıyla ölçeklendirilmiştir.
+        </div>
+    </div>
+
+    <script>
+        const VERI_ILCELER = {{ ilceler | tojson }};
+        function ilceGuncelle() {
+            const il = document.getElementById("il").value;
+            const list = document.getElementById("ilce-listesi");
+            list.innerHTML = "";
+            const ilceler = VERI_ILCELER[il] || [];
+            ilceler.forEach(item => {
+                const opt = document.createElement("option");
+                opt.value = item;
+                list.appendChild(opt);
+            });
+        }
+        window.onload = ilceGuncelle;
+    </script>
 </body>
 </html>
