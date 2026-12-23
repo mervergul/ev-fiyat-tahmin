@@ -230,7 +230,6 @@ sonuc = grafik = mesaj = None
                 "kaynak": kaynak,
             }
             grafik = grafik_ciz(secim["il"], secim["ilce"], m2, yas, ek_carpan)
-
         else:
             mesaj = "Lütfen geçerli değerler girin (m²: 50–270, yaş: 0–50, daire katı ≤ bina kat sayısı)."
 
