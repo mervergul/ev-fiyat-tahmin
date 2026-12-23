@@ -37,7 +37,6 @@ IL_M2_TABAN = {
 }
 VARSAYILAN_M2_TABAN = 20000
 
-# Ek özelliklerin piyasa etkisi çarpanları
 DENIZ_CARPANLARI = {
     "yok": 1.00,
     "uzak": 1.03,
@@ -56,18 +55,18 @@ ODA_CARPANLARI = {
 
 def kat_carpani_hesapla(bulundugu_kat, toplam_kat):
     if bulundugu_kat <= 0:
-        return 0.88  # Bodrum / Bahçe katı
+        return 0.88
     elif bulundugu_kat == 1:
-        return 0.95  # Giriş / 1. kat
+        return 0.95
     elif bulundugu_kat == toplam_kat:
-        return 0.94  # Çatı / En üst kat
+        return 0.94
     elif bulundugu_kat >= toplam_kat * 0.4 and bulundugu_kat <= toplam_kat * 0.8:
-        return 1.06  # İdeal ara kat
+        return 1.06
     return 1.02
+
 
 def kira_carpani_hesapla(il, oda, deniz, yas):
     ay = 195
-    
     il_k = il.lower().strip()
     if il_k in ["istanbul", "mugla", "antalya", "izmir"]:
         ay += 40
@@ -96,54 +95,15 @@ def kira_carpani_hesapla(il, oda, deniz, yas):
     return max(140, min(320, ay))
 
 
-
-# BURAYA YAPIŞTIR:
-def kira_carpani_hesapla(il, oda, deniz, yas):
-    # Temel Türkiye ortalaması (ay)
-    ay = 195
-    
-    # Şehre göre değişim
-    il_k = il.lower().strip()
-    if il_k in ["istanbul", "mugla", "antalya", "izmir"]:
-        ay += 40
-    elif il_k in ["ankara", "bursa", "kocaeli", "mersin", "adana"]:
-        ay += 10
-    else:
-        ay -= 15
-
-    # Denize yakınlık satış fiyatını kiradan daha çok artırır
-    if deniz == "sahil":
-        ay += 35
-    elif deniz == "yakin":
-        ay += 15
-
-    # Küçük daireler (1+1, 2+1) daha hızlı amorti eder
-    if oda == "1+1":
-        ay -= 25
-    elif oda == "2+1":
-        ay -= 10
-    elif oda in ["4+1", "5+1+"]:
-        ay += 15
-
-    # Yeni binaların satış fiyatı görece daha yüksek olduğu için çarpan biraz artar
-    if yas <= 3:
-        ay += 15
-    elif yas >= 20:
-        ay -= 15
-
-    return max(140, min(320, ay))  # 11.6 yıl ile 26.6 yıl arasında tut
-
 def tahmin_et(il, ilce, m2_listesi, yas, ek_carpan):
     il_kucuk = il.lower().strip()
     ilce_kucuk = ilce.lower().strip()
 
-    # Eğer il ve ilçe veri.csv'de varsa Random Forest modelini kullan
     if il_kucuk in VERI_ILCELER and ilce_kucuk in VERI_ILCELER[il_kucuk]:
         X = pd.DataFrame({"il": il_kucuk, "ilce": ilce_kucuk, "m2_brut": m2_listesi, "bina_yasi": yas})
         baz = np.exp(model.predict(X)) * FIYAT_CARPANI
         kaynak = "ml"
     else:
-        # 81 il desteği: veri setinde olmayan il/ilçe için taban m² hesabı
         taban_m2 = IL_M2_TABAN.get(il_kucuk, VARSAYILAN_M2_TABAN)
         yas_etkisi = max(0.65, 1.0 - (yas * 0.011))
         baz = np.array([m * taban_m2 * yas_etkisi for m in m2_listesi])
@@ -186,9 +146,7 @@ def index():
         "il": "istanbul", "ilce": "", "m2": "120", "yas": "5",
         "toplam_kat": "10", "bulundugu_kat": "4", "oda": "3+1", "deniz": "yok"
     }
-sonuc = grafik = mesaj = None
-
-
+    sonuc = grafik = mesaj = None
 
     if request.method == "POST":
         secim = {k: request.form.get(k, secim[k]) for k in secim}
