@@ -2,7 +2,7 @@
 
 81 il destekli, makine öğrenmesi tabanlı gayrimenkul değerleme ve yatırım analizi web uygulaması.
 
-**Canlı Demo:**[Uygulamayı Aç] (https://ev-fiyat-tahmin.onrender.com)
+**Canlı Demo:**(https://ev-fiyat-tahmin.onrender.com)
 
 ## Özellikler
 - **81 İl ve İlçe Desteği:** Türkiye'deki tüm iller ve popüler ilçeleri için dinamik fiyat tahmini.
