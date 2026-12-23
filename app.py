@@ -217,9 +217,6 @@ sonuc = grafik = mesaj = None
             fiyat = fiyatlar[0]
             h = paket["hata"]
             sayi = int((veri["ilce"].str.lower().eq(secim["ilce"].lower()) & veri["il"].str.lower().eq(secim["il"].lower())).sum())
-
-                       sayi = int((veri["ilce"].str.lower().eq(secim["ilce"].lower()) & veri["il"].str.lower().eq(secim["il"].lower())).sum())
-
             kira_ayi = kira_carpani_hesapla(secim["il"], secim["oda"], secim["deniz"], yas)
 
             sonuc = {
