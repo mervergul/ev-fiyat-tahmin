@@ -62,27 +62,31 @@
             outline: none;
             transition: border-color 0.2s, box-shadow 0.2s;
         }
-        .field input:focus, .field select:focus {
-            border-color: #10b981;
-            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+                .field input:focus, .field select:focus {
+            border-color: #ec4899;
+            box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.25);
         }
-        .btn-predict {
+
+        }
+                .btn-predict {
             width: 100%;
             margin-top: 20px;
             padding: 13px;
-            background: linear-gradient(90deg, #059669 0%, #10b981 100%);
+            background: linear-gradient(90deg, #db2777 0%, #ec4899 100%);
             color: #ffffff;
             border: none;
             border-radius: 12px;
             font-size: 16px;
             font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+            box-shadow: 0 8px 20px rgba(236, 72, 153, 0.3);
             transition: transform 0.15s, box-shadow 0.2s;
         }
         .btn-predict:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 24px rgba(16, 185, 129, 0.45);
+            box-shadow: 0 10px 24px rgba(236, 72, 153, 0.45);
+        }
+
         }
         .error-box {
             margin-top: 16px;
@@ -94,19 +98,21 @@
             font-size: 14px;
             text-align: center;
         }
-        .result-box {
+                .result-box {
             margin-top: 24px;
             padding: 20px;
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(5, 150, 105, 0.08) 100%);
-            border: 1px solid #10b981;
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.16) 0%, rgba(219, 39, 119, 0.08) 100%);
+            border: 1px solid #ec4899;
             border-radius: 14px;
             text-align: center;
         }
         .result-price {
             font-size: 32px;
             font-weight: 800;
-            color: #34d399;
+            color: #f472b6;
             margin: 4px 0 8px 0;
+        }
+
         }
         .result-range {
             font-size: 14px;
@@ -237,7 +243,8 @@
 
         {% if sonuc %}
             <div class="result-box">
-                <div style="font-size:13px; color:#a7f3d0; font-weight:600;">Tahmini Piyasa Değeri</div>
+                <div style="font-size:13px; color:#fbcfe8; font-weight:600;">Tahmini Piyasa Değeri</div>
+
                 <div class="result-price">{{ sonuc.fiyat }}</div>
                 <div class="result-range">Olası aralık (±%{{ hata }}): {{ sonuc.alt }} – {{ sonuc.ust }}</div>
                 <div class="result-note">
@@ -273,7 +280,8 @@
                         <line x1="55" y1="{{ y_pos }}" x2="385" y2="{{ y_pos }}" stroke="#334155" stroke-width="1"/>
                         <text x="50" y="{{ y_pos + 4 }}" fill="#94a3b8" font-size="11" text-anchor="end">{{ etiket }}</text>
                     {% endfor %}
-                    <polyline fill="none" stroke="#10b981" stroke-width="3" points="{{ grafik.cizgi }}"/>
+                    <polyline fill="none" stroke="#ec4899" stroke-width="3" points="{{ grafik.cizgi }}"/>
+
                     <circle cx="{{ grafik.nokta[0] }}" cy="{{ grafik.nokta[1] }}" r="6" fill="#f97316" stroke="#ffffff" stroke-width="2"/>
                 </svg>
                 <div style="font-size:12px; color:#94a3b8; text-align:center;">
